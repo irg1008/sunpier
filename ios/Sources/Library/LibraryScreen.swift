@@ -529,6 +529,7 @@ private struct FilterScreen: View {
                         Picker("Type", selection: $filter.kind) {
                             ForEach(PhotoFilter.Kind.allCases, id: \.self) { Text($0 == .all ? "Any".translated : $0.rawValue.translated) }
                         }
+                        .tint(filter.kind == .all ? .secondary : .accentColor)
                         .accessibilityIdentifier("Filter: Type")
                         let directions = names(PhotoFilter.Direction.allCases, filter.directions) { $0.rawValue.translated }
                         row("Shape", directions + names(PhotoFilter.Ratio.allCases, filter.ratios, \.name)) {
@@ -562,6 +563,7 @@ private struct FilterScreen: View {
                                 Text("With flash").tag(Bool?.some(true))
                                 Text("No flash").tag(Bool?.some(false))
                             }
+                            .tint(filter.hasFlash == nil ? .secondary : .accentColor)
                             .accessibilityIdentifier("Filter: Flash")
                         }
                     }
@@ -692,8 +694,8 @@ private struct AlbumPhotos<Header: View>: View {
     @AppStorage(PhotosPerRow.key) private var perRow = PhotosPerRow.usual
     @State private var touch = GridTouch()
     @State private var isScrolled = false
-    /// Whether closing the filters goes back to the start of the page.
-    @State private var startsAtTop = true
+    /// Whether choosing a filter moved the photos up, so closing goes back.
+    @State private var movedUp = false
     /// Photos dropped on "New album", which needs a name first.
     @State private var unnamed: [String] = []
     @State private var isNamingAlbum = false
@@ -784,13 +786,13 @@ private struct AlbumPhotos<Header: View>: View {
             // Room to move the photos up, where they show above the filters.
             .contentMargins(.bottom, isFiltering ? 700 : 0, for: .scrollContent)
             .onChange(of: isFiltering) {
-                // Further down there are only photos already, and it's where you were.
-                if isFiltering { startsAtTop = !isScrolled }
-                if startsAtTop { withAnimation { scroll.scrollTo(isFiltering ? "photos" : "top", anchor: .top) } }
+                // Opening leaves the page where it is.
+                if !isFiltering, movedUp { withAnimation { scroll.scrollTo("top", anchor: .top) } }
+                movedUp = false
             }
             .onChange(of: filter) {
                 guard isFiltering else { return }
-                startsAtTop = true
+                movedUp = true
                 withAnimation { scroll.scrollTo("photos", anchor: .top) }
             }
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 40 } action: { _, new in isScrolled = new }

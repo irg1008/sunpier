@@ -2151,8 +2151,11 @@ final class ScreensTest: XCTestCase {
             }
             count("== \(all)")
         }
+        // The photos stay where they are until you choose something.
+        let place = photos.firstMatch.frame.minY
         openFilters()
         shot("111-filters")
+        XCTAssertEqual(photos.firstMatch.frame.minY, place, accuracy: 2)
         for (name, end) in [("ISO", "ISO"), ("Exposure compensation", "EV"), ("Focal length", "mm")] {
             // Two wheels, From and To. With both on the lowest, only its photos stay.
             filter(name)
