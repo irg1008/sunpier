@@ -4,7 +4,7 @@ Versions follow [semantic versioning](https://semver.org): the last number is fo
 
 ## 1.2.0
 
-![Cameras and photos side by side on the open iPhone Duo, the histogram over a photo in the editor, and the filters of the Library with sliders](https://raw.githubusercontent.com/sunpier-app/sunpier/main/design/releases/1.2.0.png)
+![Cameras and photos side by side on the open iPhone Duo, the histogram over a photo in the editor, and the filters of the Library in a plain list](https://raw.githubusercontent.com/sunpier-app/sunpier/main/design/releases/1.2.0.png)
 
 ### Added
 
